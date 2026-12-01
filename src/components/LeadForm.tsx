@@ -61,6 +61,15 @@ export function LeadForm() {
 
       setStatus("success");
       setFormData(initialFormData);
+
+      try {
+        const { ym } = window as Window & {
+          ym?: (id: number, method: "reachGoal", target: string) => void;
+        };
+        ym?.(114799748, "reachGoal", "form_success");
+      } catch {
+        // Analytics must not change the result of a successful submission.
+      }
     } catch {
       setStatus("error");
       setErrorMessage(
