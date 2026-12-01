@@ -63,10 +63,24 @@ export function LeadForm() {
       setFormData(initialFormData);
 
       try {
-        const { ym } = window as Window & {
-          ym?: (id: number, method: "reachGoal", target: string) => void;
+        const analyticsWindow = window as Window & {
+          ym?: (
+            id: number,
+            method: "reachGoal",
+            target: string,
+            params?: Record<string, never>,
+            callback?: () => void,
+          ) => void;
         };
-        ym?.(114799748, "reachGoal", "form_success");
+        const debug = new URLSearchParams(location.search).has("_ym_debug");
+        if (debug) {
+          document.documentElement.dataset.metricaLead = analyticsWindow.ym
+            ? "queued"
+            : "counter-unavailable";
+        }
+        analyticsWindow.ym?.(114799748, "reachGoal", "form_success", {}, () => {
+          if (debug) document.documentElement.dataset.metricaLead = "sent";
+        });
       } catch {
         // Analytics must not change the result of a successful submission.
       }
